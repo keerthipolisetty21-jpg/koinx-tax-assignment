@@ -1,0 +1,108 @@
+import React, { useState } from 'react';
+
+function App() {
+  // 1. State hooks at the very top
+  const [investments, setInvestments] = useState([
+    { id: 1, name: 'Bitcoin (BTC)', buyPrice: 50000, currentPrice: 42000, quantity: 0.5 },
+    { id: 2, name: 'Ethereum (ETH)', buyPrice: 30000, currentPrice: 35000, quantity: 1 },
+  ]);
+
+  const [name, setName] = useState('');
+  const [buyPrice, setBuyPrice] = useState('');
+  const [currentPrice, setCurrentPrice] = useState('');
+  const [quantity, setQuantity] = useState('');
+
+  // 2. Form submit function
+  const handleAddInvestment = (e) => {
+    e.preventDefault();
+    if (!name || !buyPrice || !currentPrice || !quantity) return;
+
+    const newAsset = {
+      id: Date.now(),
+      name,
+      buyPrice: parseFloat(buyPrice),
+      currentPrice: parseFloat(currentPrice),
+      quantity: parseFloat(quantity),
+    };
+
+    setInvestments([...investments, newAsset]);
+    setName('');
+    setBuyPrice('');
+    setCurrentPrice('');
+    setQuantity('');
+  };
+
+  // 3. Simple math logic
+  const totalLoss = investments.reduce((acc, asset) => {
+    const costBasis = asset.buyPrice * asset.quantity;
+    const currentVal = asset.currentPrice * asset.quantity;
+    const profitOrLoss = currentVal - costBasis;
+    return profitOrLoss < 0 ? acc + Math.abs(profitOrLoss) : acc;
+  }, 0);
+
+  const estimatedTaxSavings = totalLoss * 0.30;
+
+  // 4. The Return Statement (Your HTML/JSX structure)
+  return (
+    <div className="container">
+      <header>
+        <h1>KoinX Tax-Loss Harvesting Dashboard</h1>
+      </header>
+
+      <div className="dashboard-grid">
+        <div className="card loss">
+          <h3>Total Harvestable Loss</h3>
+          <p>${totalLoss.toFixed(2)}</p>
+        </div>
+        <div className="card savings">
+          <h3>Estimated Tax Savings (30%)</h3>
+          <p>${estimatedTaxSavings.toFixed(2)}</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleAddInvestment} className="asset-form">
+        <h3>Add Crypto Asset</h3>
+        <input type="text" placeholder="Asset Name" value={name} onChange={(e) => setName(e.target.value)} />
+        <input type="number" placeholder="Buy Price ($)" value={buyPrice} onChange={(e) => setBuyPrice(e.target.value)} />
+        <input type="number" placeholder="Current Price ($)" value={currentPrice} onChange={(e) => setCurrentPrice(e.target.value)} />
+        <input type="number" placeholder="Quantity" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+        <button type="submit">Add Asset</button>
+      </form>
+
+      <div className="table-container">
+        <h3>Your Portfolio</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Quantity</th>
+              <th>Invested Value</th>
+              <th>Current Value</th>
+              <th>Profit / Loss</th>
+            </tr>
+          </thead>
+          <tbody>
+            {investments.map((asset) => {
+              const investedVal = asset.buyPrice * asset.quantity;
+              const currentVal = asset.currentPrice * asset.quantity;
+              const pnl = currentVal - investedVal;
+              return (
+                <tr key={asset.id}>
+                  <td>{asset.name}</td>
+                  <td>{asset.quantity}</td>
+                  <td>${investedVal.toFixed(2)}</td>
+                  <td>${currentVal.toFixed(2)}</td>
+                  <td className={pnl < 0 ? "text-red" : "text-green"}>
+                    {pnl < 0 ? `-$${Math.abs(pnl).toFixed(2)}` : `+$${pnl.toFixed(2)}`}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export default App;
